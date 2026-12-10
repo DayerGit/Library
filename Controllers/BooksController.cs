@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+using LibraryAPI.Books;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
-using LibraryAPI.Books;
+using System.ComponentModel.DataAnnotations;
 
 namespace LibraryAPI.Controllers
 {
@@ -57,6 +58,7 @@ namespace LibraryAPI.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(BookPut), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<BookPut>> Post([FromBody] Book book)
         {
             try
@@ -77,6 +79,7 @@ namespace LibraryAPI.Controllers
         [ProducesResponseType(typeof(BookPut), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<BookPut>> Put(Int32 id, [FromBody] Book book)
         {
             var bookPut = new BookPut
@@ -109,6 +112,7 @@ namespace LibraryAPI.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteById(Int32 id)
         {
             try
