@@ -1,0 +1,34 @@
+CREATE TABLE Books (
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Title TEXT NOT NULL,
+    Author TEXT NOT NULL,
+    Year INTEGER NOT NULL CHECK (Year BETWEEN 1450 AND 2100),
+    Genre TEXT NOT NULL,
+    ISBN TEXT NOT NULL
+);
+
+CREATE TABLE Loans (
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    BookID INTEGER NOT NULL REFERENCES Books (ID),
+    ReaderName TEXT NOT NULL,
+    IssuedAt TEXT NOT NULL,
+    ReturnedAt TEXT
+);
+
+CREATE TABLE UsersRoles (ID INTEGER PRIMARY KEY AUTOINCREMENT, Role TEXT NOT NULL);
+
+CREATE TABLE "Users" (ID INTEGER PRIMARY KEY AUTOINCREMENT, Username TEXT NOT NULL UNIQUE, PasswordHash TEXT NOT NULL, Role INTEGER NOT NULL DEFAULT 'Reader' REFERENCES UsersRoles (ID));
+
+CREATE VIEW UserWithRoles AS SELECT usr.Username, usr.PasswordHash, role.Role
+FROM Users usr
+JOIN UsersRoles role ON usr.Role = role.ID;
+
+CREATE UNIQUE INDEX IX_Books_ISBN ON Books (ISBN);
+CREATE INDEX IX_Books_Title ON Books (Title);
+CREATE INDEX IX_Books_Author ON Books (Author);
+CREATE INDEX IX_Books_Genre ON Books (Genre);
+CREATE INDEX IX_Books_Year ON Books (Year);
+CREATE INDEX IX_Loans_BookID ON Loans (BookID);
+CREATE UNIQUE INDEX IX_Loans_ActiveBook ON Loans (BookID) WHERE ReturnedAt IS NULL;
+
+INSERT INTO UsersRoles (ID, Role) VALUES (1, 'Worker'), (2, 'Reader');
