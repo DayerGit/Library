@@ -28,6 +28,8 @@ namespace LibraryAPI.Controllers
         /// <param name="pageSize">Количество книг на странице</param>
         [HttpGet]
         [ProducesResponseType(typeof(BookPage), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Worker,Reader")]
         public async Task<ActionResult<BookPage>> Get(
             [FromQuery] string? search,
             [FromQuery] string? title,
@@ -44,7 +46,9 @@ namespace LibraryAPI.Controllers
         /// <summary>Получить книгу по ID</summary>
         [HttpGet("{id:int}")]
         [ProducesResponseType(typeof(BookPut), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Worker,Reader")]
         public async Task<ActionResult<BookPut>> GetById(Int32 id)
         {
             var res = await this._bookWorker.GetByID(id);
@@ -57,8 +61,9 @@ namespace LibraryAPI.Controllers
         /// <summary>Добавить книгу</summary>
         [HttpPost]
         [ProducesResponseType(typeof(BookPut), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<BookPut>> Post([FromBody] Book book)
         {
             try
@@ -77,9 +82,10 @@ namespace LibraryAPI.Controllers
         /// <summary>Изменить данные книги</summary>
         [HttpPut("{id:int}")]
         [ProducesResponseType(typeof(BookPut), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<BookPut>> Put(Int32 id, [FromBody] Book book)
         {
             var bookPut = new BookPut
@@ -110,9 +116,10 @@ namespace LibraryAPI.Controllers
         /// <summary>Удалить книгу</summary>
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Worker")]
         public async Task<IActionResult> DeleteById(Int32 id)
         {
             try

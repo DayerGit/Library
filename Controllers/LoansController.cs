@@ -1,6 +1,7 @@
-using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 using LibraryAPI.Loans;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace LibraryAPI.Controllers
 {
@@ -21,6 +22,8 @@ namespace LibraryAPI.Controllers
         /// <param name="returned">Возвращена ли?</param>
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<LoanPut>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<IEnumerable<LoanPut>>> Get(
             [FromQuery, Range(1, Int32.MaxValue)] Int32? bookId,
             [FromQuery] Boolean? returned)
@@ -31,7 +34,9 @@ namespace LibraryAPI.Controllers
         /// <summary>Получить выдачу по ID</summary>
         [HttpGet("{id:int}")]
         [ProducesResponseType(typeof(LoanPut), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<LoanPut>> GetById(Int32 id)
         {
             var res = await this._loanWorker.GetByID(id) as LoanPut;
@@ -44,8 +49,10 @@ namespace LibraryAPI.Controllers
         /// <summary>Выдать книгу читателю</summary>
         [HttpPost]
         [ProducesResponseType(typeof(LoanPut), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<LoanPut>> Post([FromBody] Loan loan)
         {
             try
@@ -69,8 +76,10 @@ namespace LibraryAPI.Controllers
         [HttpPatch("{id:int}")]
         [ProducesResponseType(typeof(LoanPut), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [Authorize(Roles = "Worker")]
         public async Task<ActionResult<LoanPut>> Patch(Int32 id, [FromBody] LoanPatch patch)
         {
             if (patch.Returned != true)
@@ -96,7 +105,9 @@ namespace LibraryAPI.Controllers
         /// <summary>Удалить запись о выдаче</summary>
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Worker")]
         public async Task<IActionResult> DeleteById(Int32 id)
         {
             var res = await this._loanWorker.DeleteByID(id);

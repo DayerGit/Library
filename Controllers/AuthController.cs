@@ -35,7 +35,7 @@ namespace LibraryAPI.Controllers
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.Role, "Admin")
+                new Claim(ClaimTypes.Role, UserRole)
             };
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));

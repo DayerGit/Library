@@ -8,7 +8,7 @@ namespace LibraryAPI.User
     {
         private const string SelectSql = @"
             SELECT PasswordHash, Role
-            FROM Users
+            FROM UserWithRoles
             WHERE Username = @Username";
 
         protected readonly string _databasePath;
